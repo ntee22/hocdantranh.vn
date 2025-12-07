@@ -12,17 +12,24 @@ import './ProtectedRoute.css';
  * @param {string} props.redirectTo - Route to redirect to if role doesn't match (default: '/teacher')
  */
 const RoleProtectedRoute = ({ children, requiredRole, redirectTo = '/teacher' }) => {
-  const { profile, loading, isSuperAdmin, isTeacher } = useCurrentUserProfile();
+  const { user, profile, loading, isSuperAdmin, isTeacher, error } = useCurrentUserProfile();
   const navigate = useNavigate();
 
   React.useEffect(() => {
     if (!loading) {
-      if (!profile) {
-        // No profile means not authenticated or no profile exists
-        navigate(redirectTo);
+      // If there's no user at all, redirect (not authenticated)
+      if (!user) {
+        navigate('/login');
         return;
       }
 
+      // If there's a user but no profile (and not a timeout error), allow some time before redirecting
+      if (!profile && !error) {
+        return; // Wait for profile to load
+      }
+
+      // If profile exists, check role
+      if (profile) {
       const hasRequiredRole = 
         (requiredRole === 'superadmin' && isSuperAdmin) ||
         (requiredRole === 'teacher' && isTeacher);
@@ -31,7 +38,12 @@ const RoleProtectedRoute = ({ children, requiredRole, redirectTo = '/teacher' })
         navigate(redirectTo);
       }
     }
-  }, [loading, profile, requiredRole, isSuperAdmin, isTeacher, navigate, redirectTo]);
+      // If there's a persistent error and no profile after loading, redirect
+      else if (error && !error.includes('timeout')) {
+        navigate(redirectTo);
+      }
+    }
+  }, [loading, user, profile, error, requiredRole, isSuperAdmin, isTeacher, navigate, redirectTo]);
 
   // Show loading while checking profile
   if (loading) {

@@ -1,14 +1,12 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import Home from './pages/Home';
 import Products from './pages/Products';
 import SheetMusic from './pages/SheetMusic';
 import Login from './pages/Login';
 import TeacherDashboard from './pages/TeacherDashboard';
-import SuperAdminDashboard from './pages/SuperAdminDashboard';
 import ProtectedRoute from './components/ProtectedRoute';
-import RoleProtectedRoute from './components/RoleProtectedRoute';
 import ScrollToTop from './components/ScrollToTop';
 import Navbar from './components/Layout/Navbar';
 import Footer from './components/Layout/Footer';
@@ -37,13 +35,7 @@ const AnimatedRoutes = () => {
         />
         <Route 
           path="/admin" 
-          element={
-            <RoleProtectedRoute requiredRole="superadmin" redirectTo="/teacher">
-              <PageTransition>
-                <SuperAdminDashboard />
-              </PageTransition>
-            </RoleProtectedRoute>
-          } 
+          element={<Navigate to="/teacher" replace />} 
         />
       </Routes>
     </AnimatePresence>

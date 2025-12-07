@@ -24,9 +24,9 @@ const useCurrentUserProfile = () => {
       setLoading(true);
       setError(null);
 
-      // Add timeout to prevent hanging
+      // Add timeout to prevent hanging (15 seconds)
       const timeoutPromise = new Promise((_, reject) => {
-        setTimeout(() => reject(new Error('Profile fetch timeout')), 3000);
+        setTimeout(() => reject(new Error('Profile fetch timeout')), 15000);
       });
 
       const queryPromise = supabase

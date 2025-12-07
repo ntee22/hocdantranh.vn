@@ -110,10 +110,10 @@
 }
 
 .filters-section {
-    margin-bottom: 1.5rem;
+    margin-bottom: 1rem;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 0.75rem;
 }
 
 .search-section {
@@ -175,14 +175,23 @@
     color: var(--color-text);
 }
 
+.filter-controls-row {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
 .status-filter-section {
-    padding: 1rem;
+    padding: 0.75rem;
     background-color: var(--color-bg);
     border-radius: 8px;
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 0.75rem;
     flex-wrap: wrap;
+    flex: 1;
+    min-width: 200px;
 }
 
 .filter-label {
@@ -222,13 +231,16 @@
 
 .table-container {
     overflow-x: auto;
-    margin-top: 1rem;
+    margin-top: 0.75rem;
+    width: 100%;
+    max-width: 100%;
 }
 
 .students-table {
     width: 100%;
     border-collapse: collapse;
     font-family: var(--font-body);
+    table-layout: auto;
 }
 
 .students-table thead {
@@ -237,69 +249,161 @@
 }
 
 .students-table th {
-    padding: 1rem;
-    text-align: left;
+    padding: 0.5rem 0.5rem;
+    text-align: center;
     font-weight: 600;
-    font-size: 0.95rem;
+    font-size: 0.8rem;
     white-space: nowrap;
 }
 
-/* Column width adjustments */
+.students-table th.col-name {
+    width: 0.1% !important;
+    padding: 0.4rem 0.3rem 0.4rem 0.5rem !important;
+    min-width: 0 !important;
+    max-width: none !important;
+}
+
+/* Desktop responsive: allow columns to grow */
+@media screen and (min-width: 769px) {
+    .students-table th.col-name,
+    .students-table td.col-name {
+        width: auto !important;
+        min-width: 150px !important;
+    }
+    
+    .students-table .col-status {
+        width: auto !important;
+        min-width: 120px !important;
+    }
+    
+    .students-table .col-actions {
+        width: auto !important;
+        min-width: 140px !important;
+    }
+}
+
+/* Column width adjustments - fit content exactly, no extra space */
 .students-table .col-name {
-    min-width: 200px;
-    max-width: 300px;
+    width: 0.1%;
+    white-space: nowrap;
 }
 
 .students-table .col-phone {
-    min-width: 120px;
+    width: 1%;
+    white-space: nowrap;
 }
 
 .students-table .col-date {
-    min-width: 110px;
+    width: 1%;
     white-space: nowrap;
 }
 
 .students-table .col-sessions {
-    min-width: 100px;
+    width: 1%;
     text-align: center;
+    white-space: nowrap;
 }
 
 .students-table .col-paid {
-    min-width: 140px;
+    width: 1%;
     white-space: nowrap;
 }
 
 .students-table .col-branch {
-    min-width: 100px;
-}
-
-.students-table .col-status {
-    min-width: 120px;
-}
-
-.students-table .col-actions {
-    min-width: 200px;
+    width: 1%;
     white-space: nowrap;
 }
 
-.students-table tbody tr {
+.students-table .col-status {
+    width: 0.1%;
+    white-space: nowrap;
+}
+
+.students-table .col-actions {
+    width: 1%;
+    white-space: nowrap;
+    text-align: center;
+}
+
+.students-table tbody tr.table-row {
     border-bottom: 1px solid var(--color-light-grey);
     transition: background-color 0.2s ease;
 }
 
-.students-table tbody tr:hover {
+.students-table tbody tr.table-row:hover {
     background-color: var(--color-bg);
 }
 
-.students-table td {
-    padding: 1rem;
+.students-table tbody tr.table-row.expanded {
+    background-color: #f0f7ff;
+}
+
+.students-table tbody tr.expanded-details-row {
+    background-color: #f9f9f9;
+    border-bottom: 2px solid var(--color-light-grey);
+}
+
+.students-table tbody tr.expanded-details-row td {
+    padding: 0;
+    border: none;
+}
+
+.expanded-details {
+    padding: 0.5rem !important;
+    background-color: #f9f9f9;
+}
+
+.expanded-details-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
+    padding: 0;
+}
+
+.detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.detail-label {
+    font-weight: 600;
+    color: #666;
+    font-size: 0.7rem;
+}
+
+.detail-value {
     color: var(--color-text);
-    font-size: 0.95rem;
+    font-size: 0.8rem;
+}
+
+.students-table td {
+    padding: 0.4rem 0.5rem;
+    color: var(--color-text);
+    font-size: 0.8rem;
     word-wrap: break-word;
 }
 
 .students-table td.col-name {
     font-weight: 500;
+    width: 0.1% !important;
+    padding: 0.4rem 0.3rem 0.4rem 0.5rem !important;
+    min-width: 0 !important;
+    max-width: none !important;
+}
+
+.students-table th.col-status {
+    width: 0.1% !important;
+    padding: 0.4rem 0.3rem !important;
+    min-width: 0 !important;
+    max-width: none !important;
+}
+
+.students-table td.col-status {
+    width: 0.1% !important;
+    padding: 0.4rem 0.3rem !important;
+    min-width: 0 !important;
+    max-width: none !important;
 }
 
 .students-table tbody tr:last-child {
@@ -308,19 +412,21 @@
 
 .col-actions {
     white-space: nowrap;
+    text-align: center;
 }
 
 .action-buttons {
     display: flex;
-    gap: 0.5rem;
+    gap: 0.25rem;
     align-items: center;
+    justify-content: center;
 }
 
 .edit-button,
 .history-button,
 .checkin-button {
-    padding: 0.4rem 0.8rem;
-    font-size: 0.9rem;
+    padding: 0.25rem 0.4rem;
+    font-size: 0.75rem;
 }
 
 .history-button,
@@ -328,14 +434,14 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.4rem;
+    gap: 0.25rem;
 }
 
 .checkin-button-text {
-    font-size: 0.85rem;
+    font-size: 0.7rem;
 }
 
-@media screen and (max-width: 768px) {
+@media screen and (max-width: 300px) {
     .checkin-button-text {
         display: none;
     }
@@ -488,7 +594,63 @@
     border-top: 1px solid var(--color-light-grey);
 }
 
-@media screen and (max-width: 768px) {
+@media screen and (max-width: 600px) {
+    .modal-overlay {
+        padding: 0;
+        align-items: flex-end;
+    }
+
+    .modal-content {
+        max-width: 100%;
+        width: 100%;
+        margin: 0;
+        border-radius: 20px 20px 0 0;
+        max-height: 90vh;
+    }
+
+    .modal-header {
+        padding: 1rem;
+    }
+
+    .modal-title {
+        font-size: 1.2rem;
+    }
+
+    .student-form {
+        padding: 1rem;
+        gap: 1rem;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+
+    .form-group label {
+        font-size: 0.9rem;
+    }
+
+    .form-group .form-input {
+        padding: 0.75rem 0.85rem;
+        font-size: 0.95rem;
+    }
+
+    .modal-actions {
+        flex-direction: column-reverse;
+        gap: 0.75rem;
+    }
+
+    .modal-actions button {
+        width: 100%;
+    }
+
+    .expanded-details-content {
+        grid-template-columns: 1fr;
+        gap: 0.4rem;
+    }
+}
+
+@media screen and (max-width: 300px) {
     .teacher-dashboard-title {
         font-size: 2rem;
     }
@@ -517,55 +679,96 @@
     .table-container {
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
-        margin: 0 -1rem;
-        padding: 0 1rem;
+        margin: 0;
+        padding: 0;
+        width: 100%;
     }
 
     .students-table {
-        min-width: 800px;
+        width: 100%;
         font-size: 0.9rem;
     }
 
     .students-table th,
     .students-table td {
-        padding: 0.75rem 0.5rem;
-        font-size: 0.85rem;
+        padding: 0.5rem 0.35rem;
+        font-size: 0.75rem;
     }
 
-    /* Adjust column widths for mobile */
+    /* Adjust column widths for mobile - fit content tightly */
     .students-table .col-name {
-        min-width: 150px;
-        max-width: 200px;
+        width: 0.1% !important;
+        min-width: 0 !important;
+        max-width: none !important;
+    }
+    
+    .students-table th.col-name {
+        width: 0.1% !important;
+        padding: 0.5rem 0.3rem 0.5rem 0.5rem !important;
+        min-width: 0 !important;
+        max-width: none !important;
+    }
+    
+    .students-table td.col-name {
+        width: 0.1% !important;
+        padding: 0.4rem 0.3rem 0.4rem 0.5rem !important;
+        min-width: 0 !important;
+        max-width: none !important;
     }
 
     .students-table .col-phone {
-        min-width: 100px;
+        min-width: 80px;
     }
 
     .students-table .col-date {
-        min-width: 90px;
-        font-size: 0.8rem;
+        min-width: 70px;
+        font-size: 0.7rem;
     }
 
     .students-table .col-sessions {
-        min-width: 80px;
+        min-width: 60px;
     }
 
     .students-table .col-paid {
-        min-width: 120px;
-        font-size: 0.8rem;
+        min-width: 90px;
+        font-size: 0.7rem;
     }
 
     .students-table .col-branch {
-        min-width: 80px;
+        min-width: 60px;
     }
 
     .students-table .col-status {
-        min-width: 100px;
+        width: 0.1% !important;
+        min-width: 0 !important;
+        max-width: none !important;
+    }
+    
+    .students-table th.col-status {
+        width: 0.1% !important;
+        padding: 0.5rem 0.3rem !important;
+        min-width: 0 !important;
+        max-width: none !important;
+    }
+    
+    .students-table td.col-status {
+        width: 0.1% !important;
+        padding: 0.5rem 0.3rem !important;
+        min-width: 0 !important;
+        max-width: none !important;
     }
 
     .students-table .col-actions {
-        min-width: 150px;
+        min-width: 90px;
+    }
+
+    .expanded-details {
+        padding: 0.5rem !important;
+    }
+
+    .expanded-details-content {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.4rem;
     }
 
     .action-buttons {
@@ -582,9 +785,15 @@
         padding: 0.8rem 0.9rem 0.8rem 2.75rem;
     }
 
+    .filter-controls-row {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
     .status-filter-section {
         flex-direction: column;
         align-items: flex-start;
+        width: 100%;
     }
 
     .status-filter-select {

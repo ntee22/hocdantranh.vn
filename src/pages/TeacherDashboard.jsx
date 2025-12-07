@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X, History, Search, CheckCircle } from 'lucide-react';
+import { X, History, Search, CheckCircle, Edit } from 'lucide-react';
 import { supabase } from '../supabaseClient';
 import useCurrentUserProfile from '../hooks/useCurrentUserProfile';
 import Button from '../components/UI/Button';
@@ -18,6 +18,10 @@ const TeacherDashboard = () => {
   const [filteredStudents, setFilteredStudents] = useState([]);
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [branchFilter, setBranchFilter] = useState('');
+  const [teacherFilter, setTeacherFilter] = useState('');
+  const [branches, setBranches] = useState([]);
+  const [teachers, setTeachers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [checkinLoading, setCheckinLoading] = useState({});
@@ -25,6 +29,7 @@ const TeacherDashboard = () => {
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [selectedStudentForHistory, setSelectedStudentForHistory] = useState(null);
   const [editingStudent, setEditingStudent] = useState(null);
+  const [expandedRows, setExpandedRows] = useState(new Set());
   const [formLoading, setFormLoading] = useState(false);
   const [formError, setFormError] = useState('');
   const [formData, setFormData] = useState({
@@ -61,7 +66,7 @@ const TeacherDashboard = () => {
         query = query.eq('teacher_id', user.id);
       }
 
-      const { data, error: studentsError } = await query
+      const { data: studentsData, error: studentsError } = await query
         .order('start_date', { ascending: false })
         .limit(100); // Limit to 100 students for faster initial load
 
@@ -72,7 +77,45 @@ const TeacherDashboard = () => {
         return;
       }
 
-      setStudents(data || []);
+      // For superadmins, fetch teacher profiles and combine data
+      let studentsWithTeachers = studentsData || [];
+      
+      if (userIsSuperAdmin && studentsData && studentsData.length > 0) {
+        const teacherIds = [...new Set(studentsData.map(s => s.teacher_id).filter(Boolean))];
+        let teacherProfilesMap = {};
+
+        if (teacherIds.length > 0) {
+          const { data: profilesData, error: profilesError } = await supabase
+            .from('profiles')
+            .select('id, full_name, email, branch')
+            .in('id', teacherIds);
+
+          if (!profilesError && profilesData) {
+            teacherProfilesMap = profilesData.reduce((acc, profile) => {
+              acc[profile.id] = profile;
+              return acc;
+            }, {});
+          }
+        }
+
+        studentsWithTeachers = studentsData.map(student => ({
+          ...student,
+          teacher: teacherProfilesMap[student.teacher_id] || null
+        }));
+
+        // Extract unique branches and teachers for filters
+        const uniqueBranches = [...new Set(studentsWithTeachers.map(s => s.branch).filter(Boolean))].sort();
+        const uniqueTeachers = [...new Set(
+          studentsWithTeachers
+            .map(s => s.teacher?.full_name || s.teacher?.email)
+            .filter(Boolean)
+        )].sort();
+
+        setBranches(uniqueBranches);
+        setTeachers(uniqueTeachers);
+      }
+
+      setStudents(studentsWithTeachers);
     } catch (err) {
       console.error('Error fetching students:', err);
       setError('Đã xảy ra lỗi khi tải danh sách học sinh');
@@ -106,10 +149,23 @@ const TeacherDashboard = () => {
       });
     }
 
+    // Apply branch filter (for superadmins)
+    if (branchFilter && isSuperAdmin) {
+      filtered = filtered.filter(s => s.branch === branchFilter);
+    }
+
+    // Apply teacher filter (for superadmins)
+    if (teacherFilter && isSuperAdmin) {
+      filtered = filtered.filter(s => {
+        const teacherName = s.teacher?.full_name || s.teacher?.email || '';
+        return teacherName === teacherFilter;
+      });
+    }
+
     // Sort by status priority (critical first)
     const sorted = sortStudentsByStatus(filtered);
     setFilteredStudents(sorted);
-  }, [students, statusFilter, searchQuery]);
+  }, [students, statusFilter, searchQuery, branchFilter, teacherFilter, isSuperAdmin]);
 
   const handleLogout = async () => {
     try {
@@ -233,6 +289,18 @@ const TeacherDashboard = () => {
   const closeHistoryModal = () => {
     setShowHistoryModal(false);
     setSelectedStudentForHistory(null);
+  };
+
+  const toggleRowExpansion = (studentId) => {
+    setExpandedRows(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(studentId)) {
+        newSet.delete(studentId);
+      } else {
+        newSet.add(studentId);
+      }
+      return newSet;
+    });
   };
 
   const handleCheckin = async (student) => {
@@ -503,19 +571,55 @@ const TeacherDashboard = () => {
                     </div>
                   </div>
 
-                  <div className="status-filter-section">
-                    <label htmlFor="status-filter" className="filter-label">Lọc theo trạng thái:</label>
-                    <select
-                      id="status-filter"
-                      value={statusFilter}
-                      onChange={(e) => setStatusFilter(e.target.value)}
-                      className="status-filter-select"
-                    >
-                      <option value="all">Tất cả</option>
-                      <option value="critical">Cần chú ý</option>
-                      <option value="warning">Cảnh báo</option>
-                      <option value="normal">Bình thường</option>
-                    </select>
+                  <div className="filter-controls-row">
+                    <div className="status-filter-section">
+                      <label htmlFor="status-filter" className="filter-label">Lọc theo trạng thái:</label>
+                      <select
+                        id="status-filter"
+                        value={statusFilter}
+                        onChange={(e) => setStatusFilter(e.target.value)}
+                        className="status-filter-select"
+                      >
+                        <option value="all">Tất cả</option>
+                        <option value="critical">Cần chú ý</option>
+                        <option value="warning">Cảnh báo</option>
+                        <option value="normal">Bình thường</option>
+                      </select>
+                    </div>
+
+                    {isSuperAdmin && (
+                      <>
+                        <div className="status-filter-section">
+                          <label htmlFor="branch-filter" className="filter-label">Chi nhánh:</label>
+                          <select
+                            id="branch-filter"
+                            value={branchFilter}
+                            onChange={(e) => setBranchFilter(e.target.value)}
+                            className="status-filter-select"
+                          >
+                            <option value="">Tất cả chi nhánh</option>
+                            {branches.map(branch => (
+                              <option key={branch} value={branch}>{branch}</option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="status-filter-section">
+                          <label htmlFor="teacher-filter" className="filter-label">Giáo viên:</label>
+                          <select
+                            id="teacher-filter"
+                            value={teacherFilter}
+                            onChange={(e) => setTeacherFilter(e.target.value)}
+                            className="status-filter-select"
+                          >
+                            <option value="">Tất cả giáo viên</option>
+                            {teachers.map(teacher => (
+                              <option key={teacher} value={teacher}>{teacher}</option>
+                            ))}
+                          </select>
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
 
@@ -535,12 +639,6 @@ const TeacherDashboard = () => {
                       <thead>
                         <tr>
                           <th className="col-name">Tên</th>
-                          <th className="col-phone">Số điện thoại</th>
-                          <th className="col-date">Ngày bắt đầu</th>
-                          <th className="col-date">Ngày kết thúc</th>
-                          <th className="col-sessions">Số buổi còn lại</th>
-                          <th className="col-paid">Tổng đã thanh toán</th>
-                          <th className="col-branch">Chi nhánh</th>
                           <th className="col-status">Trạng thái</th>
                           <th className="col-actions">Thao tác</th>
                         </tr>
@@ -548,19 +646,19 @@ const TeacherDashboard = () => {
                       <tbody>
                         {filteredStudents.map((student) => {
                           const { status, reason } = computeStudentStatus(student);
+                          const isExpanded = expandedRows.has(student.id);
                           return (
-                            <tr key={student.id}>
+                            <React.Fragment key={student.id}>
+                              <tr 
+                                className={`table-row ${isExpanded ? 'expanded' : ''}`}
+                                onClick={() => toggleRowExpansion(student.id)}
+                                style={{ cursor: 'pointer' }}
+                              >
                               <td className="col-name">{student.name || '-'}</td>
-                              <td className="col-phone">{student.phone || '-'}</td>
-                              <td className="col-date">{formatDate(student.start_date)}</td>
-                              <td className="col-date">{formatDate(student.end_date)}</td>
-                              <td className="col-sessions">{student.sessions_left !== null && student.sessions_left !== undefined ? student.sessions_left : '-'}</td>
-                              <td className="col-paid">{formatCurrency(student.total_paid)}</td>
-                              <td className="col-branch">{student.branch || '-'}</td>
                               <td className="col-status">
                                 <StatusBadge status={status} reason={reason} />
                               </td>
-                              <td className="col-actions">
+                                <td className="col-actions" onClick={(e) => e.stopPropagation()}>
                                 <div className="action-buttons">
                                   <Button
                                     onClick={() => openHistoryModal(student)}
@@ -587,22 +685,59 @@ const TeacherDashboard = () => {
                                     {checkinLoading[student.id] ? (
                                       '...'
                                     ) : (
-                                      <>
                                         <CheckCircle size={18} />
-                                        <span className="checkin-button-text">Check-in</span>
-                                      </>
                                     )}
                                   </Button>
                                   <Button
                                     onClick={() => openEditModal(student)}
                                     variant="text"
                                     className="edit-button"
+                                    title="Sửa"
                                   >
-                                    Sửa
+                                    <Edit size={18} />
                                   </Button>
                                 </div>
                               </td>
                             </tr>
+                              {isExpanded && (
+                                <tr className="expanded-details-row">
+                                  <td colSpan="3" className="expanded-details">
+                                    <div className="expanded-details-content">
+                                      <div className="detail-item">
+                                        <span className="detail-label">Số điện thoại:</span>
+                                        <span className="detail-value">{student.phone || '-'}</span>
+                                      </div>
+                                      <div className="detail-item">
+                                        <span className="detail-label">Chi nhánh:</span>
+                                        <span className="detail-value">{student.branch || '-'}</span>
+                                      </div>
+                                      {isSuperAdmin && (
+                                        <div className="detail-item">
+                                          <span className="detail-label">Giáo viên:</span>
+                                          <span className="detail-value">{student.teacher?.full_name || student.teacher?.email || '-'}</span>
+                                        </div>
+                                      )}
+                                      <div className="detail-item">
+                                        <span className="detail-label">Ngày bắt đầu:</span>
+                                        <span className="detail-value">{formatDate(student.start_date)}</span>
+                                      </div>
+                                      <div className="detail-item">
+                                        <span className="detail-label">Ngày kết thúc:</span>
+                                        <span className="detail-value">{formatDate(student.end_date)}</span>
+                                      </div>
+                                      <div className="detail-item">
+                                        <span className="detail-label">Số buổi còn lại:</span>
+                                        <span className="detail-value">{student.sessions_left !== null && student.sessions_left !== undefined ? student.sessions_left : '-'}</span>
+                                      </div>
+                                      <div className="detail-item">
+                                        <span className="detail-label">Tổng đã thanh toán:</span>
+                                        <span className="detail-value">{formatCurrency(student.total_paid)}</span>
+                                      </div>
+                                    </div>
+                                  </td>
+                                </tr>
+                              )}
+                            </React.Fragment>
                           );
                         })}
                       </tbody>

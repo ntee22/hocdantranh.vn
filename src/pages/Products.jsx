@@ -42,7 +42,7 @@ const Products = () => {
                 url="https://hocdantranh.vn/products"
                 structuredData={structuredData}
             />
-            <div className="products-page">
+        <div className="products-page">
             <div className="page-header" style={{ backgroundImage: `url(${backgroundProduct})` }}>
             <p className="notice-text">
                     Sản phẩm cập nhật liên tục mẫu mã mới, để xem sản phẩm mới nhất, <br />
