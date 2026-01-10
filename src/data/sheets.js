@@ -126,5 +126,15 @@ export const sheets = [
         description: "Sheet nhạc Guzheng được Đan Thanh Đàn Tranh biên soạn và chia sẽ miễn phí cho mọi người",
         image: "https://static.wixstatic.com/media/d86b8e_d79920676d404faaaeadf54a4883794d~mv2.jpg/v1/fill/w_1199,h_1010,al_c,q_85,usm_0.66_1.00_0.01,enc_auto/Chuc%20Tet%20sheet%20Guzheng.jpg",
         link: "#"
-    }
+    },
+    {
+        id: 17,
+        title: "Đoản Xuân Ca",
+        composer: "Thanh Sơn",
+        level: "Trung cấp",
+        description: "Sheet nhạc Guzheng được Đan Thanh Đàn Tranh cải biên",
+        image: "/sheet/DoanXuanCaGuzheng1.jpg",
+        image2: "/sheet/DoanXuanCaGuzheng2.jpg",
+        link: "#"
+    },
 ];

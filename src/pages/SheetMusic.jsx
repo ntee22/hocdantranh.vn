@@ -16,12 +16,27 @@ const SheetMusic = () => {
     };
 
     const getImageUrl = (imageName) => {
-        // If imageName is already a full URL, return it directly
-        if (imageName && (imageName.startsWith('http://') || imageName.startsWith('https://'))) {
-            return imageName;
+        // If imageName is undefined or null, return placeholder
+        if (!imageName) {
+            return 'https://via.placeholder.com/800x1000/ffffff/666666?text=No+Image';
         }
-        // Otherwise, construct the URL (for local images or relative paths)
-        return `https://ntee22.wixsite.com/hocdantranh/${imageName}`;
+        
+        // If imageName is a string
+        if (typeof imageName === 'string') {
+            // If it's already a full URL, return it directly
+            if (imageName.startsWith('http://') || imageName.startsWith('https://')) {
+                return imageName;
+            }
+            // If it starts with / (local Vite path like /assets/ or /src/), return it
+            if (imageName.startsWith('/')) {
+                return imageName;
+            }
+            // Otherwise, construct the URL (for old Wix relative paths)
+            return `https://ntee22.wixsite.com/hocdantranh/${imageName}`;
+        }
+        
+        // If imageName is an imported module (object), return it directly
+        return imageName;
     };
 
     const structuredData = {
@@ -100,7 +115,7 @@ const SheetMusic = () => {
                                             const imageUrl = getImageUrl(img);
                                             return (
                                                 <img 
-                                                    key={imageUrl}
+                                                    key={`${selectedSheet.id}-${index}`}
                                                     src={imageUrl} 
                                                     alt={`${selectedSheet.title} - Page ${index + 1}`}
                                 className="modal-image"
