@@ -137,4 +137,22 @@ export const sheets = [
         image2: "/sheet/DoanXuanCaGuzheng2.jpg",
         link: "#"
     },
+    {
+        id: 18,
+        title: "Gọi Giấc Mơ Về",
+        composer: "Vũ Quốc Bình",
+        level: "Trung cấp",
+        description: "Sheet nhạc Guzheng được Đan Thanh Đàn Tranh biên soạn và chia sẽ miễn phí cho mọi người",
+        image: "/sheet/GoiGiacMoVeSheet.jpg",
+        link: "#"
+    },
+    {
+        id: 19,
+        title: "Gương Sáng Bồ Đề",
+        composer: "Lục Tổ Huệ Năng",
+        level: "Trung cấp",
+        description: "Sheet nhạc Guzheng được Đan Thanh Đàn Tranh biên soạn và chia sẽ miễn phí cho mọi người",
+        image: "/sheet/GuongSangBoDeSheet.jpg",
+        link: "#"
+    },
 ];
