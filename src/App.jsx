@@ -5,6 +5,7 @@ import Home from './pages/Home';
 import Products from './pages/Products';
 import SheetMusic from './pages/SheetMusic';
 import Login from './pages/Login';
+import Privacy from './pages/Privacy';
 import TeacherDashboard from './pages/TeacherDashboard';
 import ProtectedRoute from './components/ProtectedRoute';
 import ScrollToTop from './components/ScrollToTop';
@@ -22,6 +23,7 @@ const AnimatedRoutes = () => {
         <Route path="/" element={<PageTransition><Home /></PageTransition>} />
         <Route path="/products" element={<PageTransition><Products /></PageTransition>} />
         <Route path="/sheet-music" element={<PageTransition><SheetMusic /></PageTransition>} />
+        <Route path="/privacy" element={<PageTransition><Privacy /></PageTransition>} />
         <Route path="/login" element={<Login />} />
         <Route 
           path="/teacher" 

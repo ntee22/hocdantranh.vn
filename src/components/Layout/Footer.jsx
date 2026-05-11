@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { Facebook, Mail, MapPin, Phone, Youtube } from 'lucide-react';
 import './Footer.css';
 
@@ -52,6 +53,9 @@ const Footer = () => {
                 </div>
             </div>
             <div className="footer-bottom">
+                <p>
+                    <Link to="/privacy" className="footer-bottom-link">Chính sách Bảo mật</Link>
+                </p>
                 <p>&copy; {new Date().getFullYear()} by Học Đàn Tranh - Cổ Tranh - Guzheng - Đan Thanh</p>
             </div>
         </footer>
