@@ -16,7 +16,7 @@ const Footer = () => {
                     <h3>Liên Hệ</h3>
                     <p><Phone size={16} /> 094 436 40 16 (Đan Thanh)</p>
                     <p><MapPin size={16} /> <strong>383/3/15A Quang Trung, phường 10, quận Gò Vấp</strong></p>
-                    <p style={{ marginTop: '0.5rem' }}><MapPin size={16} /> <strong>254/21/1 Âu Cơ, phường 9, quận Tân Bình</strong></p>
+                    <p style={{ marginTop: '0.5rem' }}><MapPin size={16} /> <strong>254/24/1 Âu Cơ, phường 9, quận Tân Bình</strong></p>
                 </div>
 
                 <div className="footer-section">
@@ -38,17 +38,37 @@ const Footer = () => {
 
                 <div className="footer-section footer-map">
                     <h3>Bản Đồ</h3>
-                    <div className="map-container">
-                        <iframe
-                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3918.5!2d106.6697262!3d10.829317!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x317529e471450347%3A0x11b363b6f87e8420!2zSMO5YyDEkOG7mW4gdHJhbmggLSBHdXpoZW5nIC0gxJDhuqEgVGhhbmg!5e0!3m2!1svi!2s!4v1705123456789!5m2!1svi!2s"
-                            width="100%"
-                            height="250"
-                            style={{ border: 0, borderRadius: '10px' }}
-                            allowFullScreen=""
-                            loading="lazy"
-                            referrerPolicy="no-referrer-when-downgrade"
-                            title="Học đàn tranh - Guzheng - Đan Thanh Location"
-                        ></iframe>
+                    <div className="map-grid">
+                        <div className="map-item">
+                            <p className="map-label"><MapPin size={16} /> Cơ sở Gò Vấp</p>
+                            <div className="map-container">
+                                <iframe
+                                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3918.5!2d106.6697262!3d10.829317!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x317529e471450347%3A0x11b363b6f87e8420!2zSMO5YyDEkOG7mW4gdHJhbmggLSBHdXpoZW5nIC0gxJDhuqEgVGhhbmg!5e0!3m2!1svi!2s!4v1705123456789!5m2!1svi!2s"
+                                    width="100%"
+                                    height="250"
+                                    style={{ border: 0, borderRadius: '10px' }}
+                                    allowFullScreen=""
+                                    loading="lazy"
+                                    referrerPolicy="no-referrer-when-downgrade"
+                                    title="Học đàn tranh - Guzheng - Đan Thanh cơ sở Gò Vấp"
+                                ></iframe>
+                            </div>
+                        </div>
+                        <div className="map-item">
+                            <p className="map-label"><MapPin size={16} /> Cơ sở Tân Bình</p>
+                            <div className="map-container">
+                                <iframe
+                                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.489804916917!2d106.64985809999999!3d10.7737479!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31752f7146bed3f3%3A0xd715e49f45b6eef6!2zSOG7jWMgxJDDoG4gVHJhbmggLSBHdXpoZW5nIC0gxJBhbiBUaGFuaA!5e0!3m2!1svi!2s!4v1783851109947!5m2!1svi!2s"
+                                    width="100%"
+                                    height="250"
+                                    style={{ border: 0, borderRadius: '10px' }}
+                                    allowFullScreen=""
+                                    loading="lazy"
+                                    referrerPolicy="strict-origin-when-cross-origin"
+                                    title="Học đàn tranh - Guzheng - Đan Thanh cơ sở Tân Bình"
+                                ></iframe>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

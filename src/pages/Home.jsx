@@ -115,7 +115,7 @@ const Home = () => {
           <div className="info-card">
             <h2>ĐỊA CHỈ LỚP HỌC</h2>
             <p><strong>383/3/15A Quang Trung, phường 10, quận Gò Vấp</strong></p>
-            <p style={{ marginTop: '1.5rem' }}><strong>254/21/1 Âu Cơ, phường 9, quận Tân Bình</strong></p>
+            <p style={{ marginTop: '1.5rem' }}><strong>254/24/1 Âu Cơ, phường 9, quận Tân Bình</strong></p>
             <p><strong>SĐT: 094 436 40 16 (Đan Thanh)</strong></p>
           </div>
         </div>
