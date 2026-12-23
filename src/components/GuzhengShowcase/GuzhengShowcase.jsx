@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { guzhengRack, RACK_STAGE } from '../../data/guzhengRack';
@@ -24,7 +24,16 @@ const resetTilt = (e) => {
     e.currentTarget.style.setProperty('--tilt-x', '0deg');
 };
 
-const ProductDetail = ({ product, onClose }) => {
+// Màn hẹp / cảm ứng: bảng chi tiết trượt từ dưới lên, cây đàn đứng yên trên kệ.
+// Máy tính: cây đàn bay từ kệ vào bảng chi tiết.
+const sheetQuery = window.matchMedia('(max-width: 768px), (hover: none)');
+const subscribeSheet = (cb) => {
+    sheetQuery.addEventListener('change', cb);
+    return () => sheetQuery.removeEventListener('change', cb);
+};
+const useSheet = () => useSyncExternalStore(subscribeSheet, () => sheetQuery.matches);
+
+const ProductDetail = ({ product, onClose, sheet }) => {
     useEffect(() => {
         const onKey = (e) => e.key === 'Escape' && onClose();
         document.addEventListener('keydown', onKey);
@@ -50,9 +59,10 @@ const ProductDetail = ({ product, onClose }) => {
                 aria-modal="true"
                 aria-label={product.name}
                 onClick={(e) => e.stopPropagation()}
-                initial={{ scale: 0.96 }}
-                animate={{ scale: 1 }}
-                exit={{ scale: 0.96 }}
+                initial={sheet ? { y: '100%' } : { scale: 0.96 }}
+                animate={sheet ? { y: 0 } : { scale: 1 }}
+                exit={sheet ? { y: '100%' } : { scale: 0.96 }}
+                transition={sheet ? { duration: 0.32, ease: [0.2, 0.8, 0.2, 1] } : undefined}
             >
                 <button className="gz-detail-close" onClick={onClose} aria-label="Đóng">
                     <X size={22} />
@@ -60,7 +70,7 @@ const ProductDetail = ({ product, onClose }) => {
 
                 <div className="gz-detail-media">
                     <motion.img
-                        layoutId={`gz-img-${product.id}`}
+                        layoutId={sheet ? undefined : `gz-img-${product.id}`}
                         src={product.image}
                         alt={product.name}
                         transition={{ type: 'spring', stiffness: 260, damping: 30 }}
@@ -70,9 +80,9 @@ const ProductDetail = ({ product, onClose }) => {
 
                 <motion.div
                     className="gz-detail-info"
-                    initial={{ opacity: 0, x: 30 }}
+                    initial={sheet ? false : { opacity: 0, x: 30 }}
                     animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: 30 }}
+                    exit={sheet ? undefined : { opacity: 0, x: 30 }}
                     transition={{ delay: 0.15, duration: 0.35 }}
                 >
                     <span className="gz-detail-category">Cổ tranh · Guzheng</span>
@@ -110,6 +120,7 @@ const ProductDetail = ({ product, onClose }) => {
 
 const GuzhengShowcase = ({ items = guzhengRack, stage = RACK_STAGE }) => {
     const [selected, setSelected] = useState(null);
+    const sheet = useSheet();
     const close = useCallback(() => setSelected(null), []);
 
     return (
@@ -143,9 +154,9 @@ const GuzhengShowcase = ({ items = guzhengRack, stage = RACK_STAGE }) => {
                         >
                             <span className="gz-item-foot" />
                             <span className="gz-item-3d">
-                                {selected?.id !== item.id && (
+                                {(sheet || selected?.id !== item.id) && (
                                     <motion.img
-                                        layoutId={`gz-img-${item.id}`}
+                                        layoutId={sheet ? undefined : `gz-img-${item.id}`}
                                         src={item.image}
                                         alt={item.name}
                                         draggable={false}
@@ -166,7 +177,7 @@ const GuzhengShowcase = ({ items = guzhengRack, stage = RACK_STAGE }) => {
             </div>
 
             <AnimatePresence>
-                {selected && <ProductDetail key={selected.id} product={selected} onClose={close} />}
+                {selected && <ProductDetail key={selected.id} product={selected} onClose={close} sheet={sheet} />}
             </AnimatePresence>
         </section>
     );
