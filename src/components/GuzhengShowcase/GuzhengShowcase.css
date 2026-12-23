@@ -1,0 +1,466 @@
+/* ===== Kệ đàn Guzheng – xếp lớp như ảnh chụp tại lớp ===== */
+.gz-showcase {
+    --gz-wall: #f3e9da;
+    --gz-accent: #e9573f;
+    position: relative;
+    max-width: 1200px;
+    margin: 0 auto 4rem;
+    padding: 3rem 20px 0;
+    border-radius: 24px;
+    background:
+        radial-gradient(ellipse 60% 50% at 50% 35%, #fffaf2 0%, transparent 70%),
+        linear-gradient(180deg, #fbf6ee 0%, var(--gz-wall) 100%);
+    overflow: hidden;
+}
+
+.gz-showcase-head {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.gz-eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--color-secondary);
+    font-weight: 600;
+}
+
+.gz-showcase-head h2 {
+    color: var(--color-primary);
+    font-size: 2.2rem;
+    margin: 0.4rem 0;
+}
+
+.gz-showcase-head p {
+    color: #7a6a5a;
+    font-size: 0.95rem;
+}
+
+/* Sân khấu: mỗi cây đặt đúng vị trí như trong ảnh (theo % ) */
+.gz-rack {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 720px);
+    margin: 4.5rem auto 0; /* chừa chỗ cho nhãn tên khi hover hàng sau */
+    perspective: 1600px;
+    perspective-origin: 50% 40%;
+}
+
+.gz-item {
+    --tilt-x: 0deg;
+    --tilt-y: 0deg;
+    position: absolute;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: opacity 0.4s ease, filter 0.4s ease;
+    animation: gz-enter 0.8s cubic-bezier(.2, .8, .2, 1) both;
+    animation-delay: calc(var(--i) * 80ms);
+}
+
+.gz-item.is-back {
+    z-index: 1;
+}
+
+.gz-item.is-front {
+    z-index: 2;
+}
+
+.gz-item-3d {
+    position: absolute;
+    inset: 0;
+    display: block;
+    transform-style: preserve-3d;
+    transform-origin: 50% 100%;
+    transition: transform 0.55s cubic-bezier(.2, .8, .2, 1);
+}
+
+.gz-item img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+    filter: drop-shadow(6px 10px 10px rgba(60, 30, 10, 0.28));
+    transition: filter 0.55s ease;
+}
+
+/* Hàng sau đứng sâu hơn nên tối hơn một chút */
+.gz-item.is-back img {
+    filter: brightness(0.86) drop-shadow(8px 6px 12px rgba(60, 30, 10, 0.35));
+}
+
+/* Bóng chỗ chân đàn chạm mặt kệ */
+.gz-item-foot {
+    position: absolute;
+    left: -3%;
+    right: -7%;
+    bottom: -0.9%;
+    height: 2.4%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(12, 5, 2, 0.85), transparent);
+}
+
+/* Tên + giá nổi lên phía trên đầu đàn khi hover */
+.gz-item-label {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 10px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 6px 18px rgba(60, 30, 10, 0.18);
+    white-space: nowrap;
+    font-size: 0.8rem;
+    color: var(--color-primary);
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, 8px) translateZ(40px);
+    transition: opacity 0.3s ease, transform 0.4s ease;
+}
+
+.gz-item-label strong {
+    font-size: 0.85rem;
+}
+
+.gz-item-label span {
+    color: var(--gz-accent);
+    font-weight: 700;
+}
+
+/* ---- Hover: cây đàn trồi ra trước, các cây khác lùi lại ---- */
+@media (hover: hover) {
+    .gz-rack:hover .gz-item:not(:hover) {
+        opacity: 0.45;
+        filter: saturate(0.5) blur(1px);
+    }
+
+    .gz-item:hover {
+        z-index: 10;
+    }
+
+    .gz-item:hover .gz-item-3d {
+        transform:
+            translateY(-5%)
+            translateZ(90px)
+            rotateX(var(--tilt-x))
+            rotateY(var(--tilt-y))
+            scale(1.06);
+    }
+
+    .gz-item.is-back:hover .gz-item-3d {
+        transform:
+            translateY(-7%)
+            translateZ(160px)
+            rotateX(var(--tilt-x))
+            rotateY(var(--tilt-y))
+            scale(1.1);
+    }
+
+    .gz-item:hover img {
+        filter: drop-shadow(0 30px 28px rgba(60, 30, 10, 0.45));
+    }
+
+    .gz-item:hover .gz-item-label {
+        opacity: 1;
+        transform: translate(-50%, 0) translateZ(40px);
+    }
+}
+
+.gz-item:focus-visible {
+    outline: none;
+}
+
+.gz-item:focus-visible img {
+    filter: drop-shadow(0 0 6px var(--color-secondary)) drop-shadow(0 0 2px var(--color-secondary));
+}
+
+/* Kệ gỗ: mặt kệ nằm dưới chân đàn, cạnh trước quay ra ngoài */
+.gz-shelf {
+    position: relative;
+    z-index: 0;
+    margin: -34px -20px 0;
+    pointer-events: none;
+}
+
+.gz-shelf img {
+    display: block;
+    width: 100%;
+    height: 112px;
+}
+
+/* bóng kệ hắt lên chân tường */
+.gz-shelf::before {
+    content: '';
+    position: absolute;
+    inset: -26px 0 100%;
+    background: linear-gradient(transparent, rgba(60, 30, 10, 0.28));
+}
+
+@keyframes gz-enter {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* ===== Popup chi tiết ===== */
+.gz-detail-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1001; /* trên nút chat nổi */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(30, 18, 12, 0.55);
+    backdrop-filter: blur(8px);
+}
+
+.gz-detail {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+    width: min(1000px, 100%);
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    padding: 2rem;
+    border-radius: 20px;
+    background: #fdfaf5;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+}
+
+.gz-detail-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.06);
+    color: var(--color-primary);
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.gz-detail-close:hover {
+    background: rgba(0, 0, 0, 0.12);
+    transform: rotate(90deg);
+}
+
+.gz-detail-media {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 420px;
+    padding: 1.5rem;
+    border-radius: 16px;
+    background:
+        radial-gradient(ellipse at 50% 30%, #fffaf2 0%, transparent 70%),
+        linear-gradient(180deg, #f8f0e3 0%, #efe3cf 100%);
+}
+
+.gz-detail-media img {
+    position: relative;
+    z-index: 1;
+    display: block;
+    filter: drop-shadow(0 24px 24px rgba(60, 30, 10, 0.35));
+}
+
+.gz-detail-media img {
+    height: min(66vh, 620px);
+    width: auto;
+}
+
+.gz-detail-floor {
+    position: absolute;
+    left: 20%;
+    right: 20%;
+    bottom: 1.2rem;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(60, 30, 10, 0.25), transparent 70%);
+}
+
+.gz-detail-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.gz-detail-category {
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-secondary);
+    font-weight: 600;
+}
+
+.gz-detail-info h2 {
+    color: var(--color-primary);
+    font-size: 2rem;
+    margin: 0.5rem 0 1rem;
+}
+
+.gz-detail-price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.gz-old {
+    color: #9a8b7d;
+    text-decoration: line-through;
+}
+
+.gz-new {
+    color: var(--gz-accent, #e9573f);
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+.gz-detail-specs {
+    display: flex;
+    gap: 2rem;
+    margin: 0 0 1.25rem;
+    padding: 0.9rem 0;
+    border-top: 1px solid #eadfcd;
+    border-bottom: 1px solid #eadfcd;
+}
+
+.gz-detail-specs dt {
+    font-size: 0.75rem;
+    color: #9a8b7d;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.gz-detail-specs dd {
+    margin: 0.2rem 0 0;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.gz-detail-desc {
+    color: var(--color-text);
+    line-height: 1.7;
+    margin-bottom: 1.75rem;
+}
+
+.gz-detail-coupon {
+    margin-bottom: 1rem;
+    padding: 0.8rem 1rem;
+    border: 1px dashed #c9a961;
+    border-radius: 12px;
+    background: #fbf1dc;
+    color: var(--color-text);
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+.gz-detail-coupon strong {
+    padding: 0.1rem 0.5rem;
+    border-radius: 6px;
+    background: var(--color-primary);
+    color: #fff;
+}
+
+.gz-detail-coupon b {
+    color: var(--color-primary);
+}
+
+.gz-detail-buy {
+    padding: 1rem 1.5rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--color-primary);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gz-detail-buy:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(93, 46, 46, 0.35);
+}
+
+.gz-detail-note {
+    margin-top: 0.75rem;
+    font-size: 0.85rem;
+    color: #7a6a5a;
+    text-align: center;
+}
+
+/* ===== Mobile ===== */
+@media (max-width: 768px) {
+    .gz-shelf img {
+        height: 56px;
+    }
+
+    .gz-showcase {
+        border-radius: 0;
+        padding: 2rem 12px 0;
+    }
+
+    .gz-showcase-head h2 {
+        font-size: 1.7rem;
+    }
+
+    .gz-shelf {
+        margin: -16px -12px 0;
+    }
+
+    .gz-detail-backdrop {
+        padding: 0;
+        align-items: flex-end;
+    }
+
+    .gz-detail {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+        max-height: 92vh;
+        padding: 1.25rem;
+        border-radius: 20px 20px 0 0;
+    }
+
+    .gz-detail-media {
+        min-height: 0;
+        padding: 1rem;
+    }
+
+    .gz-detail-media img {
+        height: 42vh;
+    }
+
+    .gz-detail-info h2 {
+        font-size: 1.5rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gz-item,
+    .gz-item-3d,
+    .gz-item-label {
+        animation: none;
+        transition: none;
+    }
+}

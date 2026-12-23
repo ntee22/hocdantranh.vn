@@ -5,6 +5,7 @@ import { products } from '../data/products';
 import SEO from '../components/SEO/SEO';
 import { Facebook } from 'lucide-react';
 import backgroundProduct from '../image/backgroundProduct.png';
+import GuzhengShowcase from '../components/GuzhengShowcase/GuzhengShowcase';
 import './Products.css';
 
 const Products = () => {
@@ -75,6 +76,8 @@ const Products = () => {
                     </a>
                 </div>
             </div>
+
+            <GuzhengShowcase />
 
             <div className="products-container">
                 <div className="products-grid">

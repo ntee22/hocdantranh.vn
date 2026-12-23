@@ -1,5 +1,6 @@
 import React from 'react';
 import Hero from '../components/Home/Hero';
+import AppShowcase from '../components/Home/AppShowcase';
 import Card from '../components/UI/Card';
 import Button from '../components/UI/Button';
 import { products } from '../data/products';
@@ -45,6 +46,7 @@ const Home = () => {
       />
       <div className="home-page">
       <Hero />
+      <AppShowcase />
 
       <section className="featured-section">
         <div className="section-header">
@@ -59,6 +61,8 @@ const Home = () => {
               image={product.image}
               title={product.name}
               price={product.price}
+              oldPrice={product.oldPrice}
+              newPrice={product.newPrice}
             >
               <Link to="/products" style={{ width: '100%' }}>
                 <Button variant="outline" style={{ width: '100%' }}>
